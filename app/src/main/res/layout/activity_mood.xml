@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@color/bg"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tvDay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="День №1 твоей жизни"
+        android:textColor="@color/text"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/tvMemento"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Проживи его осознанно"
+        android:textColor="@color/text_dim"
+        android:textSize="14sp"
+        android:gravity="center" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:layout_marginBottom="32dp"
+        android:text="Какое настроение?"
+        android:textColor="@color/text"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:gravity="center" />
+
+    <Button
+        android:id="@+id/btnGreat"
+        android:layout_width="260dp"
+        android:layout_height="64dp"
+        android:layout_marginBottom="16dp"
+        android:text="😄  Отличное"
+        android:textSize="18sp"
+        android:backgroundTint="@color/mood_great"
+        android:textColor="#10240F" />
+
+    <Button
+        android:id="@+id/btnNeutral"
+        android:layout_width="260dp"
+        android:layout_height="64dp"
+        android:layout_marginBottom="16dp"
+        android:text="😐  Нейтральное"
+        android:textSize="18sp"
+        android:backgroundTint="@color/mood_neutral"
+        android:textColor="#2A2410" />
+
+    <Button
+        android:id="@+id/btnBad"
+        android:layout_width="260dp"
+        android:layout_height="64dp"
+        android:text="😞  Плохое"
+        android:textSize="18sp"
+        android:backgroundTint="@color/mood_bad"
+        android:textColor="#2A0F0F" />
+
+</LinearLayout>
