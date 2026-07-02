@@ -134,17 +134,20 @@ object MoodStore {
         return if (prefs(ctx).contains(k)) prefs(ctx).getInt(k, MOOD_NEUTRAL) else null
     }
 
-    /** Усреднённое настроение за день для сетки-истории, либо null. */
+    /** Усреднённое настроение за день по всем трём слотам, либо null. */
     fun dayMood(ctx: Context, date: String): Int? {
-        val m = moodFor(ctx, date, SLOT_MORNING)
-        val e = moodFor(ctx, date, SLOT_EVENING)
-        return when {
-            m != null && e != null -> Math.round((m + e) / 2f)
-            m != null -> m
-            e != null -> e
-            else -> null
-        }
+        val vals = listOfNotNull(
+            moodFor(ctx, date, SLOT_MORNING),
+            moodFor(ctx, date, SLOT_MIDDAY),
+            moodFor(ctx, date, SLOT_EVENING)
+        )
+        if (vals.isEmpty()) return null
+        return Math.round(vals.average()).toInt()
     }
+
+    /** Сколько слотов из 3 отмечено за день (для индикатора заполненности). */
+    fun daySlotsFilled(ctx: Context, date: String): Int =
+        listOf(SLOT_MORNING, SLOT_MIDDAY, SLOT_EVENING).count { moodFor(ctx, date, it) != null }
 
     fun dateKey(cal: Calendar): String = dateFmt.format(cal.time)
 

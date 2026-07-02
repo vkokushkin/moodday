@@ -9,16 +9,17 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:gravity="center"
+    android:gravity="center_horizontal"
     android:padding="24dp">
 
     <TextView
         android:id="@+id/tvDay"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
         android:text="День №1 твоей жизни"
         android:textColor="@color/text"
-        android:textSize="22sp"
+        android:textSize="24sp"
         android:textStyle="bold"
         android:gravity="center" />
 
@@ -37,51 +38,58 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
-        android:paddingHorizontal="8dp"
+        android:background="@drawable/card_bg"
+        android:padding="18dp"
         android:text=""
         android:textColor="@color/text_dim"
         android:textSize="13sp"
-        android:lineSpacingExtra="2dp"
-        android:gravity="center" />
+        android:lineSpacingExtra="4dp" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
-        android:layout_marginBottom="28dp"
+        android:layout_marginTop="32dp"
+        android:layout_marginBottom="24dp"
         android:text="Какое настроение?"
         android:textColor="@color/text"
-        android:textSize="28sp"
+        android:textSize="26sp"
         android:textStyle="bold"
         android:gravity="center" />
 
     <Button
         android:id="@+id/btnGreat"
-        android:layout_width="260dp"
+        android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:layout_marginBottom="16dp"
-        android:text="😄  Отличное"
-        android:textSize="18sp"
-        android:backgroundTint="@color/mood_great"
-        android:textColor="#10240F" />
+        android:layout_marginBottom="14dp"
+        android:text="😄   Отличное"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:stateListAnimator="@null"
+        android:background="@drawable/pill_great"
+        android:textColor="#0C2410" />
 
     <Button
         android:id="@+id/btnNeutral"
-        android:layout_width="260dp"
+        android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:layout_marginBottom="16dp"
-        android:text="😐  Нейтральное"
-        android:textSize="18sp"
-        android:backgroundTint="@color/mood_neutral"
+        android:layout_marginBottom="14dp"
+        android:text="😐   Нейтральное"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:stateListAnimator="@null"
+        android:background="@drawable/pill_neutral"
         android:textColor="#2A2410" />
 
     <Button
         android:id="@+id/btnBad"
-        android:layout_width="260dp"
+        android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:text="😞  Плохое"
-        android:textSize="18sp"
-        android:backgroundTint="@color/mood_bad"
+        android:layout_marginBottom="16dp"
+        android:text="😞   Плохое"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:stateListAnimator="@null"
+        android:background="@drawable/pill_bad"
         android:textColor="#2A0F0F" />
 
 </LinearLayout>

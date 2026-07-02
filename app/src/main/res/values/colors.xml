@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0E1116</color>
+    <color name="bg">#0B0E13</color>
+    <color name="card">#161B24</color>
+    <color name="stroke">#232A36</color>
     <color name="text">#F2F4F8</color>
     <color name="text_dim">#8A93A6</color>
+    <color name="accent">#5BD66B</color>
 
     <color name="mood_great">#5BD66B</color>
     <color name="mood_neutral">#F2C84B</color>
     <color name="mood_bad">#E5573F</color>
-    <color name="mood_empty">#222834</color>
+    <color name="mood_empty">#1B2029</color>
 
     <color name="purple_500">#5BD66B</color>
 </resources>

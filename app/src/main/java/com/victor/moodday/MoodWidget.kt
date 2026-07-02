@@ -41,8 +41,7 @@ class MoodWidget : AppWidgetProvider() {
         v.setTextViewText(R.id.wDay, "День №${MoodStore.dayOfLife(ctx)}")
 
         val sub = try {
-            val r = AstroReading.today(ctx)
-            "${r.moonSign}: ${r.headline}"
+            AstroReading.today(ctx).headline
         } catch (e: Exception) {
             if (MoodStore.isMementoHard(ctx))
                 "Осталось ~${MoodStore.daysRemaining(ctx)} дней"

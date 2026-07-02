@@ -48,11 +48,12 @@ class MoodActivity : AppCompatActivity() {
         }
         findViewById<TextView>(R.id.tvMemento).text = sub
 
-        // Персональный астропрогноз дня.
+        // Практические советы на день.
         try {
             val r = AstroReading.today(this)
-            findViewById<TextView>(R.id.tvAstro).text =
-                "${r.headline}\n" + r.lines.joinToString("\n")
+            val sb = StringBuilder(r.headline).append("\n\n")
+            for (a in r.advices) sb.append("${a.icon} ${a.area}: ${a.text}\n")
+            findViewById<TextView>(R.id.tvAstro).text = sb.toString().trimEnd()
         } catch (e: Exception) {
             findViewById<TextView>(R.id.tvAstro).text = ""
         }

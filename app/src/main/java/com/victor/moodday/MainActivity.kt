@@ -35,19 +35,24 @@ class MainActivity : AppCompatActivity() {
         requestRuntimePermissions()
         AlarmScheduler.scheduleAll(this)
 
-        findViewById<Button>(R.id.btnLogNow).setOnClickListener {
+        findViewById<View>(R.id.btnLogNow).setOnClickListener {
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-            val slot = if (hour < 15) MoodStore.SLOT_MORNING else MoodStore.SLOT_EVENING
+            val slot = when {
+                hour < 12 -> MoodStore.SLOT_MORNING
+                hour < 18 -> MoodStore.SLOT_MIDDAY
+                else -> MoodStore.SLOT_EVENING
+            }
             startActivity(Intent(this, MoodActivity::class.java)
                 .putExtra(AlarmScheduler.EXTRA_SLOT, slot))
         }
-        findViewById<Button>(R.id.btnSettings).setOnClickListener { showSettings() }
-        findViewById<Button>(R.id.btnExport).setOnClickListener { exportCsv() }
+        findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
+        findViewById<View>(R.id.btnExport).setOnClickListener { exportCsv() }
     }
 
     override fun onResume() {
         super.onResume()
         bindHeader()
+        buildAdvices()
         buildHistoryGrid()
     }
 
@@ -58,14 +63,60 @@ class MainActivity : AppCompatActivity() {
                 "Осталось ~${MoodStore.daysRemaining(this)} дней • прожито ${MoodStore.lifePercent(this)}%"
             else
                 "твоей жизни"
+    }
 
-        try {
-            val r = AstroReading.today(this)
-            findViewById<TextView>(R.id.tvAstro).text =
-                "☀ ${r.sunSign} · Асц ${r.ascSign}\n\n${r.headline}\n" + r.lines.joinToString("\n")
-        } catch (e: Exception) {
-            findViewById<TextView>(R.id.tvAstro).text = "Прогноз недоступен"
+    private fun buildAdvices() {
+        val container = findViewById<LinearLayout>(R.id.adviceContainer)
+        container.removeAllViews()
+        val r = try { AstroReading.today(this) } catch (e: Exception) { null }
+        findViewById<TextView>(R.id.tvHeadline).text = r?.headline ?: ""
+        if (r == null) return
+        for (a in r.advices) container.addView(adviceCard(a))
+    }
+
+    private fun adviceCard(a: AstroReading.Advice): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.card_bg)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) }
         }
+        val icon = TextView(this).apply {
+            text = a.icon
+            textSize = 22f
+            layoutParams = LinearLayout.LayoutParams(dp(40), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        texts.addView(TextView(this).apply {
+            text = a.area
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text))
+            textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        texts.addView(TextView(this).apply {
+            text = a.text
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_dim))
+            textSize = 13f
+            setLineSpacing(dp(2).toFloat(), 1f)
+        })
+        val dot = View(this).apply {
+            background = ContextCompat.getDrawable(this@MainActivity, dotFor(a.rating))
+            layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { leftMargin = dp(8) }
+        }
+        card.addView(icon); card.addView(texts); card.addView(dot)
+        return card
+    }
+
+    private fun dotFor(rating: String): Int = when (rating) {
+        AstroReading.GOOD -> R.drawable.dot_good
+        AstroReading.CAUTION -> R.drawable.dot_caution
+        else -> R.drawable.dot_neutral
     }
 
     // --- Сетка-история (Year in Pixels): последние 18 недель ---
