@@ -55,9 +55,17 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvDay).text = "День №${MoodStore.dayOfLife(this)}"
         findViewById<TextView>(R.id.tvMemento).text =
             if (MoodStore.isMementoHard(this))
-                "Осталось ~${MoodStore.weeksRemaining(this)} недель • прожито ${MoodStore.lifePercent(this)}%"
+                "Осталось ~${MoodStore.daysRemaining(this)} дней • прожито ${MoodStore.lifePercent(this)}%"
             else
                 "твоей жизни"
+
+        try {
+            val r = AstroReading.today(this)
+            findViewById<TextView>(R.id.tvAstro).text =
+                "☀ ${r.sunSign} · Асц ${r.ascSign}\n\n${r.headline}\n" + r.lines.joinToString("\n")
+        } catch (e: Exception) {
+            findViewById<TextView>(R.id.tvAstro).text = "Прогноз недоступен"
+        }
     }
 
     // --- Сетка-история (Year in Pixels): последние 18 недель ---
@@ -103,9 +111,11 @@ class MainActivity : AppCompatActivity() {
     private fun showSettings() {
         val items = arrayOf(
             "Дата рождения",
+            "Время рождения (для карты): ${two(MoodStore.birthHour(this))}:${two(MoodStore.birthMin(this))}",
             "Ожидаемая длительность жизни (лет): ${MoodStore.lifeExpectancyYears(this)}",
             "Memento-mori: ${if (MoodStore.isMementoHard(this)) "жёсткий" else "мягкий"}",
             "Время утром",
+            "Время днём",
             "Время вечером"
         )
         AlertDialog.Builder(this)
@@ -113,10 +123,12 @@ class MainActivity : AppCompatActivity() {
             .setItems(items) { _, which ->
                 when (which) {
                     0 -> pickBirthDate()
-                    1 -> pickLifeYears()
-                    2 -> toggleMemento()
-                    3 -> pickTime(true)
-                    4 -> pickTime(false)
+                    1 -> pickBirthTime()
+                    2 -> pickLifeYears()
+                    3 -> toggleMemento()
+                    4 -> pickTime(MoodStore.SLOT_MORNING)
+                    5 -> pickTime(MoodStore.SLOT_MIDDAY)
+                    6 -> pickTime(MoodStore.SLOT_EVENING)
                 }
             }
             .setPositiveButton("Готово", null)
@@ -146,14 +158,30 @@ class MainActivity : AppCompatActivity() {
         bindHeader()
     }
 
-    private fun pickTime(morning: Boolean) {
-        val (h, m) = if (morning) MoodStore.morningTime(this) else MoodStore.eveningTime(this)
+    private fun pickTime(slot: String) {
+        val (h, m) = when (slot) {
+            MoodStore.SLOT_MORNING -> MoodStore.morningTime(this)
+            MoodStore.SLOT_MIDDAY -> MoodStore.middayTime(this)
+            else -> MoodStore.eveningTime(this)
+        }
         TimePickerDialog(this, { _, hh, mm ->
-            if (morning) MoodStore.setMorningTime(this, hh, mm)
-            else MoodStore.setEveningTime(this, hh, mm)
+            when (slot) {
+                MoodStore.SLOT_MORNING -> MoodStore.setMorningTime(this, hh, mm)
+                MoodStore.SLOT_MIDDAY -> MoodStore.setMiddayTime(this, hh, mm)
+                else -> MoodStore.setEveningTime(this, hh, mm)
+            }
             AlarmScheduler.scheduleAll(this)
         }, h, m, true).show()
     }
+
+    private fun pickBirthTime() {
+        TimePickerDialog(this, { _, hh, mm ->
+            MoodStore.setBirthTime(this, hh, mm)
+            bindHeader()
+        }, MoodStore.birthHour(this), MoodStore.birthMin(this), true).show()
+    }
+
+    private fun two(v: Int): String = v.toString().padStart(2, '0')
 
     // --- Экспорт CSV ---
 

@@ -18,6 +18,7 @@ object MoodStore {
     const val MOOD_BAD = 0
 
     const val SLOT_MORNING = "morning"
+    const val SLOT_MIDDAY = "midday"
     const val SLOT_EVENING = "evening"
 
     private const val PREFS = "moodday"
@@ -26,9 +27,18 @@ object MoodStore {
     private const val KEY_MEMENTO_HARD = "memento_hard"
     private const val KEY_MORNING_H = "morning_h"
     private const val KEY_MORNING_M = "morning_m"
+    private const val KEY_MIDDAY_H = "midday_h"
+    private const val KEY_MIDDAY_M = "midday_m"
     private const val KEY_EVENING_H = "evening_h"
     private const val KEY_EVENING_M = "evening_m"
     private const val KEY_ENTRY_PREFIX = "e_"
+
+    // Данные рождения для натальной карты (по умолчанию — владелец приложения).
+    private const val KEY_BIRTH_HOUR = "birth_hour"   // локальный час рождения
+    private const val KEY_BIRTH_MIN = "birth_min"
+    private const val KEY_BIRTH_TZ = "birth_tz"       // смещение пояса, часы (Свердловск 1980 = +5)
+    private const val KEY_LAT = "lat"
+    private const val KEY_LON = "lon"
 
     private val dateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
@@ -58,14 +68,30 @@ object MoodStore {
     fun morningTime(ctx: Context): Pair<Int, Int> =
         prefs(ctx).getInt(KEY_MORNING_H, 9) to prefs(ctx).getInt(KEY_MORNING_M, 0)
 
+    fun middayTime(ctx: Context): Pair<Int, Int> =
+        prefs(ctx).getInt(KEY_MIDDAY_H, 14) to prefs(ctx).getInt(KEY_MIDDAY_M, 0)
+
     fun eveningTime(ctx: Context): Pair<Int, Int> =
         prefs(ctx).getInt(KEY_EVENING_H, 21) to prefs(ctx).getInt(KEY_EVENING_M, 0)
 
     fun setMorningTime(ctx: Context, h: Int, m: Int) =
         prefs(ctx).edit().putInt(KEY_MORNING_H, h).putInt(KEY_MORNING_M, m).apply()
 
+    fun setMiddayTime(ctx: Context, h: Int, m: Int) =
+        prefs(ctx).edit().putInt(KEY_MIDDAY_H, h).putInt(KEY_MIDDAY_M, m).apply()
+
     fun setEveningTime(ctx: Context, h: Int, m: Int) =
         prefs(ctx).edit().putInt(KEY_EVENING_H, h).putInt(KEY_EVENING_M, m).apply()
+
+    // Данные рождения (дефолты: 14:00, UTC+5, Лесной Свердловской обл.)
+    fun birthHour(ctx: Context): Int = prefs(ctx).getInt(KEY_BIRTH_HOUR, 14)
+    fun birthMin(ctx: Context): Int = prefs(ctx).getInt(KEY_BIRTH_MIN, 0)
+    fun birthTz(ctx: Context): Float = prefs(ctx).getFloat(KEY_BIRTH_TZ, 5f)
+    fun lat(ctx: Context): Double = prefs(ctx).getFloat(KEY_LAT, 58.64f).toDouble()
+    fun lon(ctx: Context): Double = prefs(ctx).getFloat(KEY_LON, 59.78f).toDouble()
+
+    fun setBirthTime(ctx: Context, h: Int, m: Int) =
+        prefs(ctx).edit().putInt(KEY_BIRTH_HOUR, h).putInt(KEY_BIRTH_MIN, m).apply()
 
     // --- Счётчики жизни ---
 
@@ -77,12 +103,12 @@ object MoodStore {
         return days + 1
     }
 
-    /** Осталось недель до ожидаемого конца жизни (не меньше 0). */
-    fun weeksRemaining(ctx: Context): Long {
+    /** Осталось дней до ожидаемого конца жизни (не меньше 0). */
+    fun daysRemaining(ctx: Context): Long {
         val end = birthDate(ctx).apply { add(Calendar.YEAR, lifeExpectancyYears(ctx)) }
         val now = Calendar.getInstance()
         val days = TimeUnit.MILLISECONDS.toDays(end.timeInMillis - now.timeInMillis)
-        return (days / 7).coerceAtLeast(0)
+        return days.coerceAtLeast(0)
     }
 
     /** Доля прожитого, %. */

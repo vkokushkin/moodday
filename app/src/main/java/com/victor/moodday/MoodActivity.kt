@@ -40,17 +40,27 @@ class MoodActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvDay).text = "День №$day твоей жизни"
 
         val sub = if (MoodStore.isMementoHard(this)) {
-            val weeks = MoodStore.weeksRemaining(this)
+            val days = MoodStore.daysRemaining(this)
             val pct = MoodStore.lifePercent(this)
-            "Осталось ~$weeks недель • прожито $pct%"
+            "Осталось ~$days дней • прожито $pct%"
         } else {
             "Проживи его осознанно"
         }
         findViewById<TextView>(R.id.tvMemento).text = sub
+
+        // Персональный астропрогноз дня.
+        try {
+            val r = AstroReading.today(this)
+            findViewById<TextView>(R.id.tvAstro).text =
+                "${r.headline}\n" + r.lines.joinToString("\n")
+        } catch (e: Exception) {
+            findViewById<TextView>(R.id.tvAstro).text = ""
+        }
     }
 
     private fun record(mood: Int) {
         MoodStore.saveMood(this, slot, mood)
+        MoodWidget.updateAll(this)
         Toast.makeText(this, "Записано ✓", Toast.LENGTH_SHORT).show()
         finish()
     }

@@ -21,12 +21,21 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra(AlarmScheduler.EXTRA_SLOT, slot)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
+        val reqCode = when (slot) {
+            MoodStore.SLOT_MORNING -> 11
+            MoodStore.SLOT_MIDDAY -> 13
+            else -> 12
+        }
         val pi = PendingIntent.getActivity(
-            context, if (slot == MoodStore.SLOT_MORNING) 11 else 12, fullScreen,
+            context, reqCode, fullScreen,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val title = if (slot == MoodStore.SLOT_MORNING) "Доброе утро" else "Добрый вечер"
+        val title = when (slot) {
+            MoodStore.SLOT_MORNING -> "Доброе утро"
+            MoodStore.SLOT_MIDDAY -> "Середина дня"
+            else -> "Добрый вечер"
+        }
         val notif = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_mood)
             .setContentTitle(title)
@@ -39,7 +48,11 @@ class AlarmReceiver : BroadcastReceiver() {
             .build()
 
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(if (slot == MoodStore.SLOT_MORNING) 21 else 22, notif)
+        nm.notify(when (slot) {
+            MoodStore.SLOT_MORNING -> 21
+            MoodStore.SLOT_MIDDAY -> 23
+            else -> 22
+        }, notif)
 
         // Перепланируем на следующий день.
         AlarmScheduler.scheduleAll(context)

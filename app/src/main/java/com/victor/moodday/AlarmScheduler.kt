@@ -9,13 +9,16 @@ import java.util.Calendar
 /** Планирует два ежедневных будильника — утренний и вечерний. */
 object AlarmScheduler {
     const val REQ_MORNING = 1001
+    const val REQ_MIDDAY = 1003
     const val REQ_EVENING = 1002
     const val EXTRA_SLOT = "slot"
 
     fun scheduleAll(ctx: Context) {
         val (mh, mm) = MoodStore.morningTime(ctx)
+        val (dh, dm) = MoodStore.middayTime(ctx)
         val (eh, em) = MoodStore.eveningTime(ctx)
         schedule(ctx, REQ_MORNING, MoodStore.SLOT_MORNING, mh, mm)
+        schedule(ctx, REQ_MIDDAY, MoodStore.SLOT_MIDDAY, dh, dm)
         schedule(ctx, REQ_EVENING, MoodStore.SLOT_EVENING, eh, em)
     }
 

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/wDay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="День №1"
+        android:textColor="#F2F4F8"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/wSub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="твоей жизни"
+        android:textColor="#8A93A6"
+        android:textSize="12sp"
+        android:maxLines="2"
+        android:ellipsize="end" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/wGreat"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:gravity="center"
+            android:text="😄"
+            android:textSize="18sp"
+            android:background="@drawable/pill_great" />
+
+        <TextView
+            android:id="@+id/wNeutral"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:gravity="center"
+            android:text="😐"
+            android:textSize="18sp"
+            android:background="@drawable/pill_neutral" />
+
+        <TextView
+            android:id="@+id/wBad"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="😞"
+            android:textSize="18sp"
+            android:background="@drawable/pill_bad" />
+    </LinearLayout>
+</LinearLayout>
